@@ -1,0 +1,945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moxie Client Discovery — Tulinganation</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Arial', sans-serif;
+      background: #f4f3f7;
+      color: #2d2540;
+      min-height: 100vh;
+    }
+
+    /* HEADER */
+    .header {
+      background: #2d2540;
+      color: #fff;
+      padding: 0;
+    }
+    .header-body {
+      padding: 32px 28px 28px;
+      text-align: center;
+    }
+    .header-eyebrow {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: #f47c5a;
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+    .header-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+      line-height: 1.25;
+    }
+    .header-client {
+      font-size: 13px;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 14px;
+      letter-spacing: 0.5px;
+    }
+    .header-client span {
+      color: #f47c5a;
+      font-weight: 700;
+    }
+    .header-desc {
+      font-size: 13px;
+      color: rgba(255,255,255,0.6);
+      max-width: 460px;
+      margin: 0 auto;
+      line-height: 1.7;
+    }
+
+    /* PROGRESS */
+    .progress-bar-wrap {
+      background: #231d36;
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .progress-bar-bg {
+      flex: 1;
+      height: 3px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: #f47c5a;
+      border-radius: 2px;
+      transition: width 0.4s ease;
+      width: 0%;
+    }
+    .progress-text {
+      font-size: 11px;
+      color: rgba(255,255,255,0.4);
+      white-space: nowrap;
+    }
+
+    /* FORM BODY */
+    .form-body {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+
+    /* SECTION */
+    .section {
+      margin-bottom: 40px;
+    }
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 12px;
+      border-bottom: 2px solid #f47c5a;
+    }
+    .section-number {
+      background: #f47c5a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: bold;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .section-title {
+      font-size: 17px;
+      font-weight: 700;
+      color: #2d2540;
+    }
+
+    /* QUESTION */
+    .question {
+      margin-bottom: 24px;
+    }
+    .question label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: #2d2540;
+      margin-bottom: 6px;
+      line-height: 1.5;
+    }
+    .question .hint {
+      font-size: 11px;
+      color: #8c82a8;
+      margin-bottom: 8px;
+      font-style: italic;
+    }
+
+    /* INPUTS */
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    textarea,
+    select {
+      width: 100%;
+      background: #fff;
+      border: 1.5px solid #ddd8ea;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'Arial', sans-serif;
+      font-size: 14px;
+      color: #2d2540;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    input[type="date"]:focus,
+    textarea:focus,
+    select:focus {
+      outline: none;
+      border-color: #f47c5a;
+      box-shadow: 0 0 0 3px rgba(244,124,90,0.12);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 80px;
+    }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238c82a8' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 40px;
+      cursor: pointer;
+    }
+
+    /* RADIO / CHECKBOX GROUP */
+    .radio-group,
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .radio-group.inline,
+    .checkbox-group.inline {
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .radio-option,
+    .checkbox-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #fff;
+      border: 1.5px solid #ddd8ea;
+      border-radius: 8px;
+      padding: 10px 14px;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      font-size: 13px;
+      color: #2d2540;
+    }
+    .radio-option:hover,
+    .checkbox-option:hover {
+      border-color: #f47c5a;
+      background: #fff8f6;
+    }
+    .radio-option input,
+    .checkbox-option input {
+      width: 16px;
+      height: 16px;
+      accent-color: #f47c5a;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .radio-option.inline-pill,
+    .checkbox-option.inline-pill {
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 13px;
+    }
+
+    /* OTHER INPUT */
+    .other-input {
+      margin-top: 8px;
+      display: none;
+    }
+    .other-input.visible {
+      display: block;
+    }
+
+    /* DIVIDER */
+    .divider {
+      border: none;
+      border-top: 1px solid #e8e4f0;
+      margin: 32px 0;
+    }
+
+    /* REQUIRED */
+    .req {
+      color: #f47c5a;
+      margin-left: 2px;
+    }
+
+    /* SUBMIT SECTION */
+    .submit-section {
+      background: #2d2540;
+      border-radius: 12px;
+      padding: 28px 24px;
+      text-align: center;
+      margin-top: 40px;
+    }
+    .submit-section p {
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      margin-bottom: 18px;
+      line-height: 1.7;
+    }
+    .submit-section .submit-label {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #f47c5a;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+    .btn-submit {
+      background: #f47c5a;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 14px 44px;
+      font-family: 'Arial', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: background 0.2s, transform 0.1s;
+    }
+    .btn-submit:hover {
+      background: #e06848;
+    }
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    /* SUCCESS */
+    .success-msg {
+      display: none;
+      background: #edf7ed;
+      border: 1.5px solid #7cb97c;
+      border-radius: 8px;
+      padding: 20px;
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #2d5a2d;
+    }
+
+    /* FOOTER */
+    .form-footer {
+      text-align: center;
+      padding: 24px 20px;
+      font-size: 11px;
+      color: #b0a8c8;
+      letter-spacing: 0.5px;
+    }
+    .form-footer strong {
+      color: #2d2540;
+    }
+
+    /* PRINT */
+    @media print {
+      .header { background: #2d2540 !important; -webkit-print-color-adjust: exact; }
+      .progress-bar-wrap { display: none; }
+      .btn-submit { display: none; }
+      body { background: white; }
+      .form-body { padding: 20px; }
+    }
+
+    /* MOBILE */
+    @media (max-width: 480px) {
+      .header-title { font-size: 21px; }
+      .header-top { padding: 14px 18px; }
+      .header-body { padding: 24px 18px 20px; }
+      .radio-group.inline, .checkbox-group.inline { flex-direction: column; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-body">
+    <div class="header-eyebrow">Moxie Client Discovery</div>
+    <div class="header-title">Building something for:<br>Tulinganation</div>
+    <div class="header-client">Prepared by <span>Monify</span> · Confidential</div>
+    <div class="header-desc">Before we start building, we need to understand how your business actually works. Please fill this in as completely as you can. There are no wrong answers.</div>
+  </div>
+</div>
+
+<div class="progress-bar-wrap">
+  <div class="progress-bar-bg">
+    <div class="progress-bar-fill" id="progressFill"></div>
+  </div>
+  <div class="progress-text" id="progressText">0 of 24 answered</div>
+</div>
+
+<div class="form-body">
+  <form id="clientForm" action="https://formspree.io/f/xvzngdpj" method="POST">
+    <input type="hidden" name="_subject" value="Tulinganation — Client Questionnaire Submission" />
+    <input type="hidden" name="_next" value="" />
+
+    <!-- ========== SECTION 1: CURRENT OPERATION ========== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">1</div>
+        <div class="section-title">Current Operation</div>
+      </div>
+
+      <div class="question" data-q="1">
+        <label>How do orders currently come in? <span class="req">*</span></label>
+        <div class="hint">Select all that apply.</div>
+        <div class="checkbox-group">
+          <label class="checkbox-option">
+            <input type="checkbox" name="order_channels" value="facebook_messenger"> Facebook Messenger
+          </label>
+          <label class="checkbox-option">
+            <input type="checkbox" name="order_channels" value="phone_call"> Phone call
+          </label>
+          <label class="checkbox-option">
+            <input type="checkbox" name="order_channels" value="walk_in"> Walk-in
+          </label>
+          <label class="checkbox-option">
+            <input type="checkbox" name="order_channels" value="referral"> Referral / word of mouth
+          </label>
+          <label class="checkbox-option">
+            <input type="checkbox" name="order_channels" value="other" id="order_other_check"> Other
+          </label>
+        </div>
+        <div class="other-input" id="order_other_input">
+          <input type="text" name="order_channels_other" placeholder="Please specify..." />
+        </div>
+      </div>
+
+      <div class="question" data-q="2">
+        <label>Who handles incoming orders? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="order_handler" value="owner_only"> The owner only (you)
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="order_handler" value="one_staff"> One specific staff member
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="order_handler" value="multiple_staff"> Multiple staff members
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="order_handler" value="mix"> A mix — whoever is available
+          </label>
+        </div>
+      </div>
+
+      <div class="question" data-q="3">
+        <label>How do you currently know how many orders came in on a given day?</label>
+        <textarea name="order_tracking_current" placeholder="e.g. I count messages manually, I ask staff, I use a notebook, I have no way of knowing right now..."></textarea>
+      </div>
+
+      <div class="question" data-q="4">
+        <label>When something goes wrong with an order, how do you find out?</label>
+        <textarea name="issues_how_found" placeholder="e.g. Staff messages me, I find out when I'm home, I hear from the customer..."></textarea>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ========== SECTION 2: PRODUCTS AND PRODUCTION ========== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">2</div>
+        <div class="section-title">Products and Production</div>
+      </div>
+
+      <div class="question" data-q="5">
+        <label>What products are currently available? <span class="req">*</span></label>
+        <div class="hint">Fill in the name and exact price for each. Leave blank if not available yet.</div>
+
+        <div style="display:grid; grid-template-columns:1fr 120px; gap:8px; margin-bottom:8px;">
+          <input type="text" name="product_1_name" value="Classic Ginataang Sinaing na Tulingan" placeholder="Product name" />
+          <input type="number" name="product_1_price" placeholder="Price (₱)" min="0" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 120px; gap:8px; margin-bottom:8px;">
+          <input type="text" name="product_2_name" value="Spicy Tulingan" placeholder="Product name" />
+          <input type="number" name="product_2_price" placeholder="Price (₱)" min="0" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 120px; gap:8px; margin-bottom:8px;">
+          <input type="text" name="product_3_name" value="Family Pack" placeholder="Product name" />
+          <input type="number" name="product_3_price" placeholder="Price (₱)" min="0" />
+        </div>
+        <div style="display:grid; grid-template-columns:1fr 120px; gap:8px; margin-bottom:8px;">
+          <input type="text" name="product_4_name" placeholder="Additional product (if any)" />
+          <input type="number" name="product_4_price" placeholder="Price (₱)" min="0" />
+        </div>
+      </div>
+
+      <div class="question" data-q="6">
+        <label>Do you ever run out of stock before the week ends?</label>
+        <div class="radio-group inline">
+          <label class="radio-option inline-pill">
+            <input type="radio" name="stock_runout" value="yes_often"> Yes, often
+          </label>
+          <label class="radio-option inline-pill">
+            <input type="radio" name="stock_runout" value="yes_sometimes"> Sometimes
+          </label>
+          <label class="radio-option inline-pill">
+            <input type="radio" name="stock_runout" value="rarely"> Rarely
+          </label>
+          <label class="radio-option inline-pill">
+            <input type="radio" name="stock_runout" value="never"> Never
+          </label>
+        </div>
+      </div>
+
+      <div class="question" data-q="7">
+        <label>How often do you make a new batch? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="batch_frequency" value="daily"> Daily
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="batch_frequency" value="every_few_days"> Every few days
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="batch_frequency" value="weekly"> Once a week
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="batch_frequency" value="on_demand"> On demand (when orders are enough)
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="batch_frequency" value="other_batch"> Other
+          </label>
+        </div>
+        <div class="other-input" id="batch_other_input">
+          <input type="text" name="batch_frequency_other" placeholder="Please describe..." />
+        </div>
+      </div>
+
+      <div class="question" data-q="8">
+        <label>How many packs can you typically produce in one batch?</label>
+        <div class="hint">Approximate numbers are fine. Give a range per product if they differ.</div>
+        <textarea name="batch_quantity" placeholder="e.g. About 30 classic, 20 spicy, 10 family packs per batch..."></textarea>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ========== SECTION 3: PAYMENTS ========== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">3</div>
+        <div class="section-title">Payments</div>
+      </div>
+
+      <div class="question" data-q="9">
+        <label>How do customers currently pay? <span class="req">*</span></label>
+        <div class="hint">Select all that apply.</div>
+        <div class="checkbox-group">
+          <label class="checkbox-option">
+            <input type="checkbox" name="payment_methods" value="cash"> Cash
+          </label>
+          <label class="checkbox-option">
+            <input type="checkbox" name="payment_methods" value="gcash"> GCash
+          </label>
+          <label class="checkbox-option">
+            <input type="checkbox" name="payment_methods" value="bank_transfer"> Bank transfer
+          </label>
+          <label class="checkbox-option">
+            <input type="checkbox" name="payment_methods" value="maya"> Maya / PayMaya
+          </label>
+          <label class="checkbox-option">
+            <input type="checkbox" name="payment_methods" value="other_payment" id="payment_other_check"> Other
+          </label>
+        </div>
+        <div class="other-input" id="payment_other_input">
+          <input type="text" name="payment_methods_other" placeholder="Please specify..." />
+        </div>
+      </div>
+
+      <div class="question" data-q="10">
+        <label>When do customers pay? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="payment_timing" value="before_preparation"> Before we prepare the order (full payment required upfront)
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="payment_timing" value="deposit"> Deposit upfront, balance on pickup/delivery
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="payment_timing" value="on_pickup_delivery"> On pickup or delivery
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="payment_timing" value="flexible"> It depends on the customer
+          </label>
+        </div>
+      </div>
+
+      <div class="question" data-q="11">
+        <label>Do you currently have unpaid or partially paid orders you are tracking?</label>
+        <div class="radio-group inline">
+          <label class="radio-option inline-pill">
+            <input type="radio" name="unpaid_orders_exist" value="yes"> Yes
+          </label>
+          <label class="radio-option inline-pill">
+            <input type="radio" name="unpaid_orders_exist" value="no"> No
+          </label>
+          <label class="radio-option inline-pill">
+            <input type="radio" name="unpaid_orders_exist" value="unsure"> Not sure
+          </label>
+        </div>
+        <div style="margin-top:10px;">
+          <input type="text" name="unpaid_orders_detail" placeholder="If yes, roughly how many? How are you tracking them now?" />
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ========== SECTION 4: DELIVERY AND PICKUP ========== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">4</div>
+        <div class="section-title">Delivery and Pickup</div>
+      </div>
+
+      <div class="question" data-q="12">
+        <label>Is the business pickup only, or do you also deliver? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="fulfillment_type" value="pickup_only"> Pickup only
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="fulfillment_type" value="delivery_only"> Delivery only
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="fulfillment_type" value="both"> Both pickup and delivery
+          </label>
+        </div>
+      </div>
+
+      <div class="question" data-q="13">
+        <label>If you deliver — who handles it?</label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="delivery_handler" value="staff"> Our staff or helper
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="delivery_handler" value="rider_service"> A third-party rider service (e.g. Lalamove, Grab)
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="delivery_handler" value="customer_arranges"> The customer arranges their own pickup/rider
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="delivery_handler" value="no_delivery"> We do not deliver
+          </label>
+        </div>
+      </div>
+
+      <div class="question" data-q="14">
+        <label>What areas do you currently serve?</label>
+        <textarea name="service_areas" placeholder="e.g. Laguna only, Laguna and nearby Cavite, Metro Manila for bulk orders..."></textarea>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ========== SECTION 5: STAFFING ========== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">5</div>
+        <div class="section-title">Staffing</div>
+      </div>
+
+      <div class="question" data-q="15">
+        <label>How many people are currently helping with the business? <span class="req">*</span></label>
+        <select name="staff_count">
+          <option value="" disabled selected>Select an option</option>
+          <option value="1">Just me</option>
+          <option value="2">2 people (including me)</option>
+          <option value="3">3 people</option>
+          <option value="4">4 people</option>
+          <option value="5+">5 or more</option>
+        </select>
+      </div>
+
+      <div class="question" data-q="16">
+        <label>Do your staff members use smartphones comfortably? <span class="req">*</span></label>
+        <div class="radio-group inline">
+          <label class="radio-option inline-pill">
+            <input type="radio" name="staff_smartphone" value="yes_all"> Yes, all of them
+          </label>
+          <label class="radio-option inline-pill">
+            <input type="radio" name="staff_smartphone" value="yes_some"> Some of them
+          </label>
+          <label class="radio-option inline-pill">
+            <input type="radio" name="staff_smartphone" value="not_really"> Not really
+          </label>
+        </div>
+      </div>
+
+      <div class="question" data-q="17">
+        <label>Would you trust one or more staff members to enter orders and update statuses in the system? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="staff_trust_system" value="yes_one"> Yes — one specific person
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="staff_trust_system" value="yes_multiple"> Yes — multiple staff
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="staff_trust_system" value="maybe"> Not sure yet
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="staff_trust_system" value="no"> No — I want to manage it myself
+          </label>
+        </div>
+        <div style="margin-top:10px;">
+          <input type="text" name="staff_trust_notes" placeholder="Any notes about who would use it?" />
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ========== SECTION 6: OWNER DASHBOARD ========== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">6</div>
+        <div class="section-title">Owner Dashboard</div>
+      </div>
+
+      <div class="question" data-q="18">
+        <label>When you check on the business remotely, what is the ONE thing you most want to know immediately? <span class="req">*</span></label>
+        <textarea name="dashboard_priority" placeholder="e.g. How many orders came in today, whether there are any problems, how much money was collected..."></textarea>
+      </div>
+
+      <div class="question" data-q="19">
+        <label>How do you prefer to be updated on the business? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="update_preference" value="dashboard_self"> I will check the dashboard myself — no notifications needed
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="update_preference" value="notify_new_orders"> I want to be notified when a new order comes in
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="update_preference" value="notify_issues_only"> Notify me only when something needs my attention
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="update_preference" value="daily_summary"> A daily summary at the end of the day is enough
+          </label>
+        </div>
+      </div>
+
+      <div class="question" data-q="20">
+        <label>What phone and browser do you use most? <span class="req">*</span></label>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <select name="phone_brand">
+            <option value="" disabled selected>Phone brand</option>
+            <option value="samsung">Samsung Android</option>
+            <option value="other_android">Other Android</option>
+            <option value="iphone">iPhone</option>
+            <option value="other_phone">Other</option>
+          </select>
+          <select name="browser">
+            <option value="" disabled selected>Browser</option>
+            <option value="chrome">Chrome</option>
+            <option value="safari">Safari</option>
+            <option value="firefox">Firefox</option>
+            <option value="samsung_browser">Samsung Browser</option>
+            <option value="other_browser">Other / Not sure</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- ========== SECTION 7: PROJECT SETUP ========== -->
+    <div class="section">
+      <div class="section-header">
+        <div class="section-number">7</div>
+        <div class="section-title">Project Setup</div>
+      </div>
+
+      <div class="question" data-q="21">
+        <label>Do you have a Google account you can dedicate to this business? <span class="req">*</span></label>
+        <div class="hint">Separate from your personal Gmail is strongly recommended.</div>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="google_account" value="yes_existing"> Yes, I already have one set up for the business
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="google_account" value="can_create"> I can create one
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="google_account" value="personal_only"> I only have my personal Gmail
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="google_account" value="no_google"> I do not use Google
+          </label>
+        </div>
+        <div style="margin-top:10px;">
+          <input type="text" name="google_account_email" placeholder="Business Google email (if you have one)" />
+        </div>
+      </div>
+
+      <div class="question" data-q="22">
+        <label>Do you have a domain name, or would you want one?</label>
+        <div class="hint">e.g. tulinganation.com — approximately ₱700–₱1,000/year</div>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="domain" value="yes_have"> Yes, I already have one
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="domain" value="yes_want"> I would like one
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="domain" value="no_free"> A free link is fine for now
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="domain" value="unsure_domain"> Not sure yet
+          </label>
+        </div>
+        <div style="margin-top:10px;">
+          <input type="text" name="domain_name" placeholder="Domain name if you already have one" />
+        </div>
+      </div>
+
+      <div class="question" data-q="23">
+        <label>Is there a budget for the project?</label>
+        <div class="hint">This project is being built for you as a gift — there is no charge. This question covers any third-party costs like a domain name or hosting if needed.</div>
+        <select name="budget">
+          <option value="no_charge" selected>No charge — this is being built for you</option>
+          <option value="domain_only">Happy to cover a domain name if needed</option>
+          <option value="open">Open to covering any small third-party costs</option>
+        </select>
+      </div>
+
+      <div class="question" data-q="24">
+        <label>When would you like this running?</label>
+        <div class="hint">A target date helps us plan the build correctly.</div>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="target_date_type" value="asap"> As soon as possible
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="target_date_type" value="specific_date"> I have a specific target date
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="target_date_type" value="no_rush"> No rush — whenever it is ready
+          </label>
+        </div>
+        <div style="margin-top:10px;">
+          <input type="date" name="target_date" placeholder="Target date (if specific)" />
+        </div>
+      </div>
+
+      <div class="question" data-q="0">
+        <label>Anything else you want us to know before we start?</label>
+        <textarea name="additional_notes" placeholder="Any concerns, preferences, things that are important to you, or things we have not asked about..." style="min-height:100px;"></textarea>
+      </div>
+    </div>
+
+    <!-- SUBMIT -->
+    <div class="submit-section">
+      <div class="submit-label">You're almost done</div>
+      <p>Thank you for taking the time to fill this in.<br>
+      Your answers will shape exactly what we build for you.</p>
+      <button type="submit" class="btn-submit">Submit to Monify</button>
+    </div>
+
+    <div class="success-msg" id="successMsg">
+      ✓ Submitted successfully. Monify will review your answers and follow up shortly.
+    </div>
+
+  </form>
+</div>
+
+<div class="form-footer">
+  Powered by <strong>Monify</strong> · Moxie Client Discovery · Confidential
+</div>
+
+<script>
+  // ── Progress tracking ──────────────────────────────────────────
+  const totalQuestions = 24;
+
+  function countAnswered() {
+    let answered = 0;
+    const form = document.getElementById('clientForm');
+
+    // Text inputs and textareas
+    form.querySelectorAll('input[type="text"], input[type="number"], textarea').forEach(el => {
+      if (el.name && el.value.trim() !== '' && !el.closest('.other-input:not(.visible)')) {
+        answered++;
+      }
+    });
+
+    // Selects
+    form.querySelectorAll('select').forEach(el => {
+      if (el.value && el.value !== '') answered++;
+    });
+
+    // Radio groups — count each named group once
+    const radioGroups = {};
+    form.querySelectorAll('input[type="radio"]:checked').forEach(el => {
+      radioGroups[el.name] = true;
+    });
+    answered += Object.keys(radioGroups).length;
+
+    // Checkbox groups — count each group once if at least one is checked
+    const checkboxGroups = {};
+    form.querySelectorAll('input[type="checkbox"]:checked').forEach(el => {
+      checkboxGroups[el.name] = true;
+    });
+    answered += Object.keys(checkboxGroups).length;
+
+    return Math.min(answered, totalQuestions);
+  }
+
+  function updateProgress() {
+    const answered = countAnswered();
+    const pct = Math.round((answered / totalQuestions) * 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = answered + ' of ' + totalQuestions + ' answered';
+  }
+
+  document.getElementById('clientForm').addEventListener('change', updateProgress);
+  document.getElementById('clientForm').addEventListener('input', updateProgress);
+
+  // ── "Other" field toggles ──────────────────────────────────────
+  function setupOtherToggle(checkboxId, inputId) {
+    const cb = document.getElementById(checkboxId);
+    const inp = document.getElementById(inputId);
+    if (!cb || !inp) return;
+    cb.addEventListener('change', () => {
+      inp.classList.toggle('visible', cb.checked);
+      if (!cb.checked) inp.querySelector('input').value = '';
+    });
+  }
+
+  setupOtherToggle('order_other_check', 'order_other_input');
+  setupOtherToggle('payment_other_check', 'payment_other_input');
+
+  // Batch frequency "other"
+  document.querySelectorAll('input[name="batch_frequency"]').forEach(r => {
+    r.addEventListener('change', () => {
+      const inp = document.getElementById('batch_other_input');
+      if (r.value === 'other_batch' && r.checked) {
+        inp.classList.add('visible');
+      } else if (r.checked) {
+        inp.classList.remove('visible');
+        inp.querySelector('input').value = '';
+      }
+    });
+  });
+
+  // ── Form submission ────────────────────────────────────────────
+  function submitForm() {
+    const form = document.getElementById('clientForm');
+    const data = new FormData(form);
+    const output = {};
+
+    for (const [key, value] of data.entries()) {
+      if (output[key]) {
+        if (Array.isArray(output[key])) {
+          output[key].push(value);
+        } else {
+          output[key] = [output[key], value];
+        }
+      } else {
+        output[key] = value;
+      }
+    }
+
+    // Show success message
+    document.getElementById('successMsg').style.display = 'block';
+    document.querySelector('.submit-section').style.background = '#3d5a3d';
+
+    // Log to console for dev review (in production, POST to Apps Script endpoint)
+    console.log('Tulinganation Questionnaire Submission:', JSON.stringify(output, null, 2));
+
+    // Scroll to success message
+    document.getElementById('successMsg').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+</script>
+
+</body>
+</html>
